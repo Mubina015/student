@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>O'quvchilar boshqaruvi</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 25px;
+    background: #f1f5f9;
+    font-family: Arial, sans-serif;
+    color: #1e293b;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+}
+
+.header {
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    color: white;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+}
+
+.header h2 {
+    margin: 0;
+}
+
+.logout {
+    float: right;
+    color: white;
+    text-decoration: none;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px #00000008;
+}
+
+.stat {
+    background: #eff6ff;
+    padding: 18px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    color: #2563eb;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin: 10px 0;
+    outline: none;
+}
+
+input:focus {
+    border-color: #2563eb;
+}
+
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 11px 16px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.delete {
+    background: #ef4444;
+}
+
+.table-box {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    white-space: nowrap;
+}
+
+th {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+th, td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+tr:hover {
+    background: #f8fafc;
+}
+
+.error {
+    color: red;
+}
+
+.login-card {
+    max-width: 400px;
+    margin: 70px auto;
+}
+
+.empty {
+    text-align: center;
+    padding: 25px;
+    color: #64748b;
+}
+
+@media(max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+
+    .card {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+{% if students is defined %}
+
+<!-- ADMIN PANEL -->
+
+<div class="header">
+
+<a class="logout" href="/logout">
+Chiqish ↗
+</a>
+
+<h2>📚 O'quvchilar paneli</h2>
+
+<p>O'quvchilar ma'lumotlarini boshqarish</p>
+
+</div>
+
+<div class="card">
+
+<div class="stat">
+    <h3>👨‍🎓 Jami o'quvchilar: {{ total }}</h3>
+</div>
+
+<input
+    type="text"
+    id="search"
+    placeholder="🔍 Ism, fan yoki telefon orqali qidirish..."
+>
+
+<div class="table-box">
+
+<table id="studentTable">
+
+<thead>
+<tr>
+    <th>№</th>
+    <th>O'quvchi ismi</th>
+    <th>Fan yo'nalishi</th>
+    <th>Telefon raqami</th>
+    <th>Qo'shilgan sana</th>
+    <th>Amal</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for s in students %}
+
+<tr>
+
+<td>{{ loop.index }}</td>
+
+<td>{{ s.name }}</td>
+
+<td>{{ s.subject or '-' }}</td>
+
+<td>{{ s.phone }}</td>
+
+<td>{{ s.date }}</td>
+
+<td>
+<form
+    method="POST"
+    action="/delete/{{ s.id }}"
+    onsubmit="return confirm('O‘quvchini o‘chirmoqchimisiz?')"
+>
+<button class="delete">
+O'chirish
+</button>
+</form>
+</td>
+
+</tr>
+
+{% else %}
+
+<tr>
+<td colspan="6" class="empty">
+Hozircha o'quvchilar mavjud emas.
+</td>
+</tr>
+
+{% endfor %}
+
+</tbody>
+</table>
+
+</div>
+</div>
+
+<script>
+document.getElementById("search").addEventListener("input", function() {
+
+    let value = this.value.toLowerCase();
+
+    document.querySelectorAll("#studentTable tbody tr").forEach(row => {
+
+        row.style.display =
+            row.innerText.toLowerCase().includes(value)
+            ? ""
+            : "none";
+
+    });
+
+});
+</script>
+
+{% else %}
+
+<!-- LOGIN PAGE -->
+
+<div class="card login-card">
+
+<h2>🔐 Admin panel</h2>
+
+<p>Admin hisobingizga kiring</p>
+
+{% if login_error %}
+<p class="error">Login yoki parol noto'g'ri!</p>
+{% endif %}
+
+<form method="POST">
+
+<input
+    type="text"
+    name="username"
+    placeholder="Login"
+    required
+>
+
+<input
+    type="password"
+    name="password"
+    placeholder="Parol"
+    required
+>
+
+<button type="submit" style="width:100%">
+Kirish
+</button>
+
+</form>
+
+</div>
+
+{% endif %}
+
+</div>
+
+</body>
+</html>
